@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bloco de Notas</title>
+    <link rel="icon" type="image/svg+xml" href="/web/images/logo.svg" />
+    <link rel="preload" href="/web/js/app.js" as="script" />
+    <link rel="stylesheet" href="/web/css/style.css" />
+  </head>
+  <body>
+    <!-- Cabeçalho: marca, título e links para documentação -->
+    <header class="app-header" role="banner">
+      <div class="container header-content">
+        <div class="brand">
+          <img src="/web/images/logo.svg" alt="Logo" class="logo" />
+          <div class="brand-text">
+            <h1 class="title">Bloco de Notas</h1>
+            <p class="subtitle">FastAPI + MongoDB</p>
+          </div>
+        </div>
+        <nav aria-label="links úteis" class="nav-links">
+          <a href="/docs" class="link" target="_blank" rel="noopener">Docs</a>
+          <a href="/redoc" class="link" target="_blank" rel="noopener">Redoc</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Conteúdo principal da aplicação -->
+    <main class="app-main" id="main" role="main">
+      <div class="container">
+        <!-- Painel de busca: filtra por título e conteúdo (full-text no backend) -->
+        <section class="panel search-panel" aria-labelledby="search-heading">
+          <div class="panel-header">
+            <h2 id="search-heading">Buscar anotações</h2>
+          </div>
+          <div class="panel-body">
+            <label for="search" class="sr-only">Buscar</label>
+            <input id="search" name="search" type="search" placeholder="Digite para buscar (título e conteúdo)" autocomplete="off" />
+          </div>
+        </section>
+
+        <!-- Painel da lista: ações (novo/atualizar/exportar) e grade de cartões -->
+        <section class="panel list-panel" aria-labelledby="list-heading">
+          <div class="panel-header">
+            <h2 id="list-heading">Suas anotações</h2>
+            <div class="list-actions">
+              <button class="btn primary" id="new-btn" title="Criar nova anotação">Nova anotação</button>
+              <button class="btn ghost" id="refresh-btn" title="Atualizar lista">Atualizar</button>
+              <button class="btn ghost" id="export-btn" title="Exportar JSON">Exportar</button>
+            </div>
+          </div>
+          <div id="notes-empty" class="empty" hidden>Nenhuma anotação encontrada.</div>
+          <div id="notes-list" class="notes-grid" aria-live="polite" aria-busy="false"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Modal: Criar anotação -->
+    <dialog id="create-dialog" class="modal" aria-labelledby="create-title" aria-describedby="create-desc">
+      <form method="dialog" id="create-form">
+        <h3 id="create-title">Criar nova anotação</h3>
+        <p id="create-desc" class="help">Preencha os campos e salve. As tags são separadas por vírgula.</p>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="new-title-input">Título</label>
+            <input id="new-title-input" type="text" required placeholder="Ex.: Ideias para projeto" />
+          </div>
+          <div class="form-field">
+            <label for="new-tags-input">Tags</label>
+            <div class="tag-input" id="create-tags-box">
+              <div id="new-tags-chips" class="chip-list"></div>
+              <input id="new-tags-input" type="text" placeholder="Digite e pressione Enter para adicionar" />
+            </div>
+          </div>
+          <div class="form-field form-full">
+            <label for="new-content-input">Conteúdo</label>
+            <textarea id="new-content-input" rows="4" required placeholder="Explorar FastAPI + MongoDB. Definir cronograma."></textarea>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" id="create-cancel-btn" class="btn ghost">Cancelar</button>
+          <button id="create-save-btn" value="default" class="btn primary">Criar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Modal: Editar anotação -->
+    <dialog id="edit-dialog" class="modal" aria-labelledby="edit-title" aria-describedby="edit-desc">
+      <form method="dialog" id="edit-form">
+        <h3 id="edit-title">Editar anotação</h3>
+        <p id="edit-desc" class="help">Atualize os campos e salve.</p>
+        <!-- Metadados: datas criadas via backend; apenas leitura -->
+        <div class="meta-dates" aria-live="polite">
+          <p id="edit-created-time" class="note-time"></p>
+          <p id="edit-updated-time" class="note-time"></p>
+        </div>
+        <input type="hidden" id="edit-id" />
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="edit-title-input">Título</label>
+            <input id="edit-title-input" type="text" required />
+          </div>
+          <div class="form-field">
+            <label for="edit-tags-input">Tags</label>
+            <div class="tag-input" id="edit-tags-box">
+              <div id="edit-tags-chips" class="chip-list"></div>
+              <input id="edit-tags-input" type="text" placeholder="Digite e pressione Enter para adicionar" />
+            </div>
+          </div>
+          <div class="form-field form-full">
+            <label for="edit-content-input">Conteúdo</label>
+            <textarea id="edit-content-input" rows="4" required></textarea>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" id="edit-cancel-btn" class="btn ghost">Cancelar</button>
+          <button id="edit-save-btn" value="default" class="btn primary">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <noscript>
+      Ative o JavaScript para usar o Bloco de Notas.
+    </noscript>
+
+    <script defer src="/web/js/app.js"></script>
+  </body>
+  </html>
